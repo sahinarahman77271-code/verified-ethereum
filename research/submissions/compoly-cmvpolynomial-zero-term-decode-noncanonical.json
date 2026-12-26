@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "CompPoly multivariate delimited codec accepts a zero term: decode is not canonical",
+  "claim": "For every number of variables n, every monomial m in CPoly.CMvMonomial n whose exponents are below 256, and every trailing byte string rest, at the pinned CompPoly afb9b136 the delimited payload CompPoly.DelimitedCodec.encodeU64 1 ++ CompPoly.DelimitedCodec.encode (m, (0 : Nat)) ++ rest decodes under CompPoly.DelimitedCodec.decode? to some ((0 : CPoly.CMvPolynomial n Nat), rest), while the canonical encoding CompPoly.DelimitedCodec.encode (0 : CPoly.CMvPolynomial n Nat) is exactly CompPoly.DelimitedCodec.encodeU64 0, and the zero-term payload is strictly longer than the canonical encoding followed by rest. The multivariate codec encodes the term list with a u64 count and decodes by rebuilding the map through CPoly.Lawful.fromUnlawful, which filters zero coefficients, so a single zero-coefficient term is accepted and erased. Consumers that hash, sign, or compare delimited multivariate polynomial payloads byte-for-byte must canonicalize before trusting the bytes. Contribution.compoly_cmvpolynomial_zero_term_decode_noncanonical is the root theorem.",
+  "novelty": "First non-canonical decode witness for the multivariate delimited codec at CompPoly afb9b136: prior work characterizes the generic DelimitedCodec stream parsing and prefix uniqueness, the fixed-width vector wire codec, and the univariate CPolynomial delimited codec trailing-zero padding defect. None states that a CPoly.CMvPolynomial payload carrying one zero-coefficient term decodes to the zero polynomial while the canonical encoding of zero is the bare zero count, with the strict length gap, for every monomial with small exponents and every trailing rest.",
+  "prior_art": [
+    {
+      "reference": "Open CompPoly CPolynomial delimited codec defect: trailing-zero paddings decode to the same polynomial, concrete non-canonical witness (PR #4545, closed twin #4453)",
+      "relationship": "The univariate coefficient-list codec, where trailing zero coefficients are trimmed on decode. Here the multivariate term-list codec, where Lawful.fromUnlawful filters a zero-coefficient term; different type, different erasure mechanism, and the payload is a term count plus a monomial-coefficient pair."
+    },
+    {
+      "reference": "Closed exact stream parsing of pinned CompPoly DelimitedCodec: prefix uniqueness and decodeN? composition iff (PR #3030)",
+      "relationship": "The generic delimited codec laws: a valid encoding followed by rest decodes back with rest preserved. Here a payload that is not the encoding of any polynomial at all is accepted, because the multivariate decoder rebuilds through the zero-filtering fromUnlawful."
+    },
+    {
+      "reference": "Closed exact acceptance frontier for CompPoly vector wire codec: decodeList exact length and chunk validity, truncation/padding/invalid chunk fail (PR #3080)",
+      "relationship": "The fixed-width vector codec rejects padding and invalid chunks. Here the self-delimiting multivariate codec accepts a padded zero term, the opposite acceptance behavior at the polynomial layer."
+    }
+  ],
+  "research_direction": "CompPoly multivariate polynomial delimited codec canonicality on decode",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read CompPoly/Data/Bytes/Delimited.lean (DelimitedCodec, encodeU64, encodeList, decodeN?, list/prod/vector instances), CompPoly/Multivariate/Bytes.lean (CMvMonomial and CMvPolynomial delimited instances, encode_eq, valid_iff), CompPoly/Multivariate/Lawful.lean (fromUnlawful filters zero coefficients), Unlawful.lean (ofList) and Basic.lean (CMvPolynomial, coeff, ext) at CompPoly afb9b136. The payload is the list encoding of [(m, 0)] followed by rest, so the generic list round-trip gives the term list back and fromUnlawful erases the zero term, while encode of zero is the zero count by encode_eq. Dedup 2026-12-26 via authenticated GitHub search in MuncleUscles/verified-ethereum: CMvPolynomial 0 hits, fromUnlawful 0, CMvPolynomial codec 0, multivariate polynomial codec 0, non-canonical multivariate 0, multivariate delimited 0; nearest prior art is the univariate CPolynomial trailing-zero defect open #4545 / closed #4453, generic DelimitedCodec stream parsing closed #3030, and vector wire codec acceptance closed #3080, all distinguished in prior_art. Local specs and credited slugs (ve-work/credited-slugs.txt) carry no CMvPolynomial, DelimitedCodec, multivariate, or delimited record; the local bricks index pnp-tools-verified/public/open/bricks.json likewise has zero hits for CMvPolynomial, DelimitedCodec, multivariate, and delimited."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/compoly-cmvpolynomial-zero-term-decode-noncanonical.json",
+    "reproduce": "Copy the pinned upstream declarations (DelimitedCodec class, encodeU64/decodeU64?, encodeList/decodeN?, the Nat/list/prod/vector instances, CMvMonomial, Unlawful.ofList, Lawful.fromUnlawful, the CMvPolynomial delimited instance and encode_eq) into a stub, append the artifact source, and run lean --trust=0: exit 0, axioms [propext, Classical.choice, Quot.sound], pp.all about 6.0KB."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xc8653EA9Bd274EF2DBd4210E641d7fB1206AFB85",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the zero-term non-canonical decode witness for CompPoly's multivariate delimited codec at afb9b136: a one-term payload with coefficient 0 decodes to the zero polynomial with trailing bytes preserved, the canonical encoding of zero is the bare zero count, and the accepted payload is strictly longer."
+  },
+  "limitations": "The statement covers one zero-coefficient term over Nat coefficients with exponents below 256, the small-exponent range the local stub framing checks; it does not classify every non-canonical multivariate payload (duplicate monomials, out-of-order terms, and zero terms among nonzero terms are separate witnesses), and it does not reprove the generic DelimitedCodec round-trip law it builds on."
+}
