@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "CompPoly zeta transform evaluation agrees with coefficient evaluation",
+  "claim": "For every commutative domain R, every n, every coefficient form p : CompPoly.CMlPolynomial R n and every point x : Vector R n, evaluating the hypercube table CompPoly.CMlPolynomial.monoToLagrange n p with CompPoly.CMlPolynomialEval.eval at x equals evaluating p itself with CompPoly.CMlPolynomial.eval at x, at the pinned CompPoly afb9b136. Upstream proves the two representations agree at Boolean vertices and that the coefficient form is the unique degree-at-most-one-per-variable polynomial with its vertex values, but states no evaluation agreement at an arbitrary point. A polynomial-commitment consumer that transforms coefficients to a hypercube table and evaluates the table at a non-Boolean challenge point therefore obtains exactly the coefficient form's value at that point, and the same agreement holds after base change along any ring homomorphism into a commutative domain S, with coefficients mapped by CompPoly.CMlPolynomial.map and the point mapped entrywise. Contribution.compoly_mono_to_lagrange_eval_agreement is the root theorem.",
+  "novelty": "First arbitrary-point evaluation agreement for the CompPoly monomial-to-Lagrange zeta transform at afb9b136: prior work transforms between the representations over GF(2^128), characterizes the wire and evaluation frontier of multilinear tables, or recovers coefficients by the Moebius transform, and upstream proves agreement only at Boolean vertices. None states that CMlPolynomialEval.eval of monoToLagrange n p at every point x over every commutative domain equals CMlPolynomial.eval p x, nor its base-change form along a ring homomorphism, which is the evaluation bridge between the prover's coefficient form and the verifier's hypercube table at a challenge point, including after embedding into an extension domain.",
+  "prior_art": [
+    {
+      "reference": "Closed CompPoly monomial-Lagrange transform over GF(2^128): signs collapse, selector form (PR #2694)",
+      "relationship": "The transform itself over one binary field, where signs collapse. Here the evaluation agreement at arbitrary points over every commutative domain, relating monoToLagrange to both evaluators; no sign collapse or field-specific selector is used."
+    },
+    {
+      "reference": "Closed exact wire-and-evaluation frontier for pinned CompPoly multilinear tables: bytes and evaluation (PR #3098)",
+      "relationship": "Wire encoding and evaluation frontier of the tables. Here no bytes: the statement is that the zeta-transformed table and the coefficient form have the same value at every point, proved through vertex uniqueness."
+    },
+    {
+      "reference": "Closed WHIR multilinear Moebius/zeta transform frontier: coefficient recovery (PR #2812)",
+      "relationship": "Coefficient recovery by the inverse transform in the WHIR setting. Here the forward transform monoToLagrange composed with table evaluation, equated to coefficient evaluation at an arbitrary point over a general domain."
+    },
+    {
+      "reference": "Upstream CompPoly CMlPolynomial.eval_vertex, CMlPolynomialEval.eval_vertex and CMlPolynomial.toMvPolynomial_eq_of_eval_vertex (Multilinear/Unique.lean at afb9b136)",
+      "relationship": "Vertex agreement and uniqueness of the multilinear extension. Those are ingredients here: the table evaluation is exhibited as a degree-at-most-one-per-variable MvPolynomial matching on vertices, and uniqueness promotes vertex agreement to every point, which upstream does not state for monoToLagrange."
+    }
+  ],
+  "research_direction": "CompPoly multilinear coefficient and hypercube evaluation bridge",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read CompPoly/Multilinear/Basic.lean (CMlPolynomial, CMlPolynomialEval, monomialBasis, lagrangeBasis, both eval definitions, monoToLagrange and its specification), Multilinear/Equiv.lean (toMvPolynomial) and Multilinear/Unique.lean (vertex, eval_vertex for both forms, eval_toMvPolynomial, toMvPolynomial_eq_of_eval_vertex) at CompPoly afb9b136. The table evaluation is the MvPolynomial sum of Lagrange factors weighted by table entries; that sum has degree at most one per variable and matches the coefficient form on vertices, so upstream uniqueness identifies it with the coefficient form's MvPolynomial image at every point. Dedup 2026-12-27 via authenticated GitHub search in MuncleUscles/verified-ethereum: monoToLagrange eval 0, eval_monoToLagrange 0, monoToLagrange 2 closed (#2694 transform over GF(2^128), #3098 wire and evaluation frontier, both distinguished in prior_art), zeta transform 2 closed, multilinear transform evaluation 4 closed, CMlPolynomial 9 with the only open hit #4926 on evalHornerStep fibers. Credited slugs in SCOREBOARD.md carry no monoToLagrange or CMlPolynomial record; the bricks index (5962 bricks, generated 2026-12-26) has zero hits for monoToLagrange and CMlPolynomial."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/compoly-mono-to-lagrange-eval-agreement.json",
+    "reproduce": "With the pinned CompPoly afb9b136 Multilinear.Unique module and its dependency closure compiled against Lean 4.36.0 Mathlib, append the artifact source after importing CompPoly.Multilinear.Unique and run lean --trust=0: exit 0, axioms [propext, Classical.choice, Quot.sound], pp.all about 2.9KB."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xc8653EA9Bd274EF2DBd4210E641d7fB1206AFB85",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved arbitrary-point evaluation agreement for the CompPoly zeta transform at afb9b136: CMlPolynomialEval.eval of monoToLagrange n p equals CMlPolynomial.eval p at every point over every commutative domain, and after base change along any ring homomorphism into a domain, by exhibiting the table evaluation as a degree-at-most-one-per-variable MvPolynomial and applying upstream vertex uniqueness."
+  },
+  "limitations": "The statement requires a commutative domain, as upstream vertex uniqueness does; it does not cover coefficient rings with zero divisors, does not characterize the transform's entries or its inverse, and does not address wire encodings of either representation."
+}
