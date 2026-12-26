@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "CompPoly extension-field total decoder inverts serialization from the scalar law",
+  "claim": "For every type F with a CompPoly.ByteCodec and a total CompPoly.Deserialize decoder from Vector UInt8 (CompPoly.ByteCodec.width F) bytes, if the scalar total decoder inverts scalar encoding for every x : F, then for every CompPoly.Extension.ExtensionParams P over F and every element x of CompPoly.Extension.Ext P, the extension-field total decoder applied to the P.d * CompPoly.ByteCodec.width F bytes of CompPoly.ByteCodec.toBytes x returns x, at the pinned CompPoly afb9b136. Upstream proves this round trip only for scalars (CanonicalNat.deserialize_serialize); the composite interfaces are defined entry by entry, ByteCodec (Ext P) concatenating coefficient encodings through ByteCodec.encodeList and Deserialize (Ext P) slicing coefficient chunks through Vector.ofBytesEach, with no upstream theorem tying them together. A protocol that serializes an extension-field element and reads the same bytes back through the challenge-sampling total decoder at the codec width therefore recovers the element, coefficient order included. Contribution.compoly_ext_deserialize_serialize_roundtrip is the root theorem.",
+  "novelty": "First composite total-decoder round trip for CompPoly extension fields at afb9b136: prior work characterizes Vector.ofBytesEach entrywise decoding by surjectivity and injectivity thresholds and the scalar CanonicalNat deserialize-serialize law upstream. None states that the extension-field total decoder inverts the concatenated coefficient encoding for every ExtensionParams, derived from the scalar round-trip hypothesis alone, which is the bridge a sponge or transcript consumer reading serialized extension elements through the challenge decoder relies on.",
+  "prior_art": [
+    {
+      "reference": "Closed CompPoly Vector.ofBytesEach exact threshold: entrywise total decoding surjective iff bound fits chunk, injective threshold (PR #4938, twin #4855)",
+      "relationship": "Characterizes ofBytesEach alone by fiber thresholds over a canonical-natural bound. Here ofBytesEach is composed with the vector and extension ByteCodec encodings: the statement is the round trip against encodeList concatenation, for every ExtensionParams, with no bound or threshold hypothesis beyond the scalar round trip."
+    },
+    {
+      "reference": "Upstream CompPoly CanonicalNat.deserialize_serialize and deserialize_serialize_zmod (Data/Bytes/CanonicalNat.lean at afb9b136)",
+      "relationship": "The scalar law: total decoding inverts serialization for a CanonicalNat carrier whose codec is ofCanonicalNat. Here that scalar law is the hypothesis and the conclusion is the composite extension-field law, whose proof must align encodeList chunk offsets with ofBytesEach slicing; Ext has no CanonicalNat, so the scalar theorem does not apply to it directly."
+    },
+    {
+      "reference": "Closed exact acceptance frontier for CompPoly vector wire codec: decodeList exact length and chunk validity (PR #3080)",
+      "relationship": "The partial vector decoder ofBytes? and its acceptance frontier. Here the total decoder Deserialize, which never fails and reduces modulo the bound, composed with serialization; different decoder, different interface, and the extension-field layer on top."
+    }
+  ],
+  "research_direction": "CompPoly extension-field serialization and total challenge decoding bridge",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read CompPoly/Data/Classes/Serialize.lean (Serialize, Deserialize), Data/Bytes/Codec.lean (ByteCodec, derived Serialize instance, serialize_eq_toBytes), Data/Bytes/Vector.lean (encodeList, instVector, Vector.ofBytesEach, Deserialize (Vector F n)), Data/Bytes/CanonicalNat.lean (scalar deserialize_serialize, Ext has no CanonicalNat), Fields/Extension/Arithmetic.lean (ExtensionParams, Ext) and Fields/Extension/Bytes.lean (ByteCodec (Ext P), Deserialize (Ext P)) at CompPoly afb9b136. The i-th width-sized chunk of encodeList is the i-th coefficient encoding, which is exactly what ofBytesEach slices, so the scalar hypothesis applied coefficientwise gives the extension round trip. Dedup 2026-12-26 via authenticated GitHub search in MuncleUscles/verified-ethereum: ofBytesEach 2 closed hits (#4938/#4855, threshold characterization, distinguished in prior_art), deserialize serialize extension 0, Ext deserialize 0, deserialize_serialize 0, ByteCodec vector deserialize 0, extension field codec 3 unrelated closed. Credited slugs carry no ofBytesEach or deserialize record; the local bricks index has zero hits for ofBytesEach and deserialize_serialize, and its Extension.Ext hits are leanVM E-parameter bricks unrelated to codecs."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/compoly-ext-deserialize-serialize-roundtrip.json",
+    "reproduce": "Copy the pinned upstream declarations (Serialize, Deserialize, ByteCodec with its derived Serialize instance, encodeList, decodeList, instVector, Vector.ofBytesEach, ExtensionParams, Ext and the Ext ByteCodec and Deserialize instances) into a stub, append the artifact source, and run lean --trust=0: exit 0, axioms [propext, Classical.choice, Quot.sound], pp.all about 1.1KB."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xc8653EA9Bd274EF2DBd4210E641d7fB1206AFB85",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the extension-field total-decoder round trip for CompPoly at afb9b136: from the scalar deserialize-after-encode law, Deserialize for Ext P inverts ByteCodec.toBytes for every ExtensionParams and element, aligning encodeList chunk offsets with Vector.ofBytesEach slicing."
+  },
+  "limitations": "The statement assumes the scalar total decoder inverts scalar encoding, which upstream supplies for CanonicalNat carriers with the ofCanonicalNat codec; it does not prove that scalar law, does not cover total decoding at widths other than the codec width, and does not address the partial decoder ofBytes? or non-canonical byte strings."
+}
